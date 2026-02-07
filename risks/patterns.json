@@ -1,0 +1,205 @@
+{
+  "patterns": [
+    {
+      "id": "SELFDESTRUCT",
+      "name": "Self-Destruct Function",
+      "description": "Contract can be destroyed, potentially locking funds",
+      "severity": "critical",
+      "weight": 25,
+      "bytecodeSignatures": [
+        "0xff",
+        "SELFDESTRUCT"
+      ],
+      "opcodePatterns": ["SELFDESTRUCT", "selfdestruct"],
+      "riskLevel": "high",
+      "recommendation": "Ensure selfdestruct has proper access controls and is absolutely necessary for the contract's functionality"
+    },
+    {
+      "id": "UNRESTRICTED_MINT",
+      "name": "Unrestricted Mint Function",
+      "description": "Anyone can mint new tokens without authorization",
+      "severity": "critical",
+      "weight": 25,
+      "bytecodeSignatures": [
+        "0x40c10f19"
+      ],
+      "opcodePatterns": ["mint", "MINT"],
+      "functionSignatures": ["mint(address,uint256)", "mint(uint256)"],
+      "riskLevel": "critical",
+      "recommendation": "Implement proper access control on mint functions using onlyOwner or role-based permissions"
+    },
+    {
+      "id": "DELEGATECALL",
+      "name": "Delegate Call Usage",
+      "description": "Contract uses DELEGATECALL which can be dangerous if not properly secured",
+      "severity": "high",
+      "weight": 20,
+      "bytecodeSignatures": [
+        "0xf4"
+      ],
+      "opcodePatterns": ["DELEGATECALL"],
+      "riskLevel": "high",
+      "recommendation": "Ensure delegatecall targets are whitelisted and immutable. Consider using proxy patterns like OpenZeppelin's transparent proxy"
+    },
+    {
+      "id": "TX_ORIGIN",
+      "name": "tx.origin Authentication",
+      "description": "Contract uses tx.origin for authentication, vulnerable to phishing attacks",
+      "severity": "high",
+      "weight": 15,
+      "bytecodeSignatures": [
+        "0x32"
+      ],
+      "opcodePatterns": ["ORIGIN"],
+      "riskLevel": "high",
+      "recommendation": "Replace tx.origin with msg.sender for authentication checks"
+    },
+    {
+      "id": "UNCHECKED_CALL",
+      "name": "Unchecked External Call",
+      "description": "External call return value is not checked",
+      "severity": "medium",
+      "weight": 12,
+      "bytecodeSignatures": [
+        "0xf1",
+        "0xf2"
+      ],
+      "opcodePatterns": ["CALL", "CALLCODE"],
+      "riskLevel": "medium",
+      "recommendation": "Always check return values of external calls or use safe transfer functions"
+    },
+    {
+      "id": "REENTRANCY",
+      "name": "Reentrancy Risk",
+      "description": "Potential reentrancy vulnerability detected - external calls before state changes",
+      "severity": "critical",
+      "weight": 25,
+      "bytecodeSignatures": [
+        "0xf1"
+      ],
+      "opcodePatterns": ["CALL", "SLOAD", "SSTORE"],
+      "riskLevel": "critical",
+      "recommendation": "Follow checks-effects-interactions pattern. Consider using ReentrancyGuard from OpenZeppelin"
+    },
+    {
+      "id": "UPGRADEABLE",
+      "name": "Upgradeable Contract",
+      "description": "Contract is upgradeable - admin can change contract logic",
+      "severity": "medium",
+      "weight": 10,
+      "bytecodeSignatures": [
+        "0x3659cfe6",
+        "0x4f1ef286"
+      ],
+      "functionSignatures": ["upgradeTo(address)", "upgradeToAndCall(address,bytes)"],
+      "opcodePatterns": ["delegatecall", "implementation"],
+      "riskLevel": "medium",
+      "recommendation": "Ensure upgradeability is governed by a timelock and/or multisig for transparency"
+    },
+    {
+      "id": "BLACKLIST",
+      "name": "Blacklist Functionality",
+      "description": "Contract can blacklist addresses from transferring tokens",
+      "severity": "low",
+      "weight": 8,
+      "bytecodeSignatures": [
+        "0x8a6db9c3"
+      ],
+      "functionSignatures": ["blacklist(address)", "addToBlacklist(address)", "removeFromBlacklist(address)"],
+      "opcodePatterns": ["blacklist", "blocked"],
+      "riskLevel": "low",
+      "recommendation": "If blacklist is required, document it clearly and ensure it's governed transparently"
+    },
+    {
+      "id": "PAUSABLE",
+      "name": "Pausable Contract",
+      "description": "Contract can be paused by admin, freezing all transfers",
+      "severity": "low",
+      "weight": 5,
+      "bytecodeSignatures": [
+        "0x8456cb59",
+        "0x3f4ba83a"
+      ],
+      "functionSignatures": ["pause()", "unpause()", "paused()"],
+      "opcodePatterns": ["paused", "whenNotPaused"],
+      "riskLevel": "low",
+      "recommendation": "Ensure pause functionality has proper access controls and a plan for unpause"
+    },
+    {
+      "id": "OWNER_PRIVILEGES",
+      "name": "Owner-Only Functions",
+      "description": "Contract has admin functions that can significantly alter contract behavior",
+      "severity": "medium",
+      "weight": 10,
+      "bytecodeSignatures": [
+        "0x8da5cb5b"
+      ],
+      "functionSignatures": ["transferOwnership(address)", "renounceOwnership()", "onlyOwner"],
+      "opcodePatterns": ["owner", "onlyOwner"],
+      "riskLevel": "medium",
+      "recommendation": "Consider using a multisig or DAO for admin functions instead of a single owner"
+    },
+    {
+      "id": "FALLBACK_FUNCTION",
+      "name": "Fallback/Receive Function",
+      "description": "Contract has a fallback or receive function that accepts ETH",
+      "severity": "info",
+      "weight": 3,
+      "bytecodeSignatures": [],
+      "functionSignatures": ["fallback()", "receive()"],
+      "opcodePatterns": ["fallback"],
+      "riskLevel": "info",
+      "recommendation": "Ensure fallback function has proper checks and doesn't accept unexpected ETH"
+    },
+    {
+      "id": "ASSEMBLY_CODE",
+      "name": "Assembly Usage",
+      "description": "Contract uses inline assembly which requires careful review",
+      "severity": "info",
+      "weight": 5,
+      "bytecodeSignatures": [],
+      "opcodePatterns": ["assembly", "mstore", "mload", "sstore", "sload"],
+      "riskLevel": "info",
+      "recommendation": "Minimize assembly usage and ensure all assembly code is well-documented and audited"
+    },
+    {
+      "id": "BLOCK_TIMESTAMP",
+      "name": "Block Timestamp Dependence",
+      "description": "Contract uses block.timestamp which can be manipulated by miners",
+      "severity": "medium",
+      "weight": 8,
+      "bytecodeSignatures": [
+        "0x42"
+      ],
+      "opcodePatterns": ["TIMESTAMP"],
+      "riskLevel": "medium",
+      "recommendation": "Don't use block.timestamp for critical timing. Consider using block numbers instead"
+    },
+    {
+      "id": "UNLIMITED_ALLOWANCE",
+      "name": "Unlimited Token Allowance",
+      "description": "Contract may allow unlimited token allowances which increases attack surface",
+      "severity": "medium",
+      "weight": 8,
+      "bytecodeSignatures": [
+        "0x095ea7b3"
+      ],
+      "functionSignatures": ["approve(address,uint256)"],
+      "opcodePatterns": ["approve"],
+      "riskLevel": "medium",
+      "recommendation": "Educate users to approve only necessary amounts, not type(uint256).max"
+    },
+    {
+      "id": "HIDDEN_OWNER",
+      "name": "Hidden/Proxy Owner",
+      "description": "Contract may have hidden admin privileges through proxy patterns",
+      "severity": "high",
+      "weight": 18,
+      "bytecodeSignatures": [],
+      "opcodePatterns": ["admin", "proxy", "implementation"],
+      "functionSignatures": ["changeAdmin(address)", "getAdmin()"],
+      "riskLevel": "high",
+      "recommendation": "Verify admin address is not a single EOA. Prefer multisig or timelock contracts"
+    }
+  ]
+}

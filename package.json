@@ -1,0 +1,33 @@
+{
+  "name": "contract-doctor",
+  "version": "1.0.0",
+  "description": "Monad smart contract security analyzer agent",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "bot": "ts-node src/telegram-bot.ts",
+    "lint": "eslint src/**/*.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "monad",
+    "blockchain",
+    "smart-contract",
+    "security",
+    "analyzer",
+    "telegram-bot"
+  ],
+  "author": "ContractDoctor",
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.13.4",
+    "node-telegram-bot-api": "^0.66.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/node-telegram-bot-api": "^0.64.7",
+    "typescript": "^5.7.3"
+  }
+}
