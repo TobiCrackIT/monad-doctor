@@ -6,6 +6,10 @@ import { ReportGenerator } from './reporter';
 import { ethers } from 'ethers';
 import * as fs from 'fs';
 import * as path from 'path';
+import * as dotenv from 'dotenv';
+
+// Load environment variables
+dotenv.config();
 
 interface CacheEntry {
   address: string;
@@ -31,7 +35,7 @@ export class ContractDoctorBot {
     this.reportGenerator = new ReportGenerator();
     this.cache = new Map();
     this.cacheFile = path.join(__dirname, '..', 'db', 'cache.json');
-    
+
     this.loadCache();
     this.setupHandlers();
   }
@@ -223,14 +227,14 @@ Please send a valid Ethereum address (0x...) or use /analyze <address>
 
       // Generate and send Telegram report
       const telegramReport = this.reportGenerator.generateTelegramReport(report);
-      
+
       // Delete processing message
       await this.bot.deleteMessage(chatId, processingMsg.message_id);
 
       // Send report
-      await this.bot.sendMessage(chatId, telegramReport, { 
+      await this.bot.sendMessage(chatId, telegramReport, {
         parse_mode: 'Markdown',
-        disable_web_page_preview: true 
+        disable_web_page_preview: true
       });
 
       // If critical risks, send additional warning
@@ -336,4 +340,34 @@ Please consult a security professional before proceeding.
     this.bot.stopPolling();
     console.log('🛑 Bot stopped');
   }
+}
+
+// Main execution
+if (require.main === module) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const rpcUrl = process.env.MONAD_RPC_URL || 'https://testnet-rpc.monad.xyz';
+
+  if (!token) {
+    console.error('❌ TELEGRAM_BOT_TOKEN environment variable is required');
+    process.exit(1);
+  }
+
+  console.log('🚀 Starting ContractDoctor Telegram Bot...');
+  console.log(`📡 RPC URL: ${rpcUrl}`);
+
+  const bot = new ContractDoctorBot(token, rpcUrl);
+  bot.start();
+
+  // Graceful shutdown
+  process.on('SIGINT', () => {
+    console.log('\n🛑 Shutting down bot...');
+    bot.stop();
+    process.exit(0);
+  });
+
+  process.on('SIGTERM', () => {
+    console.log('\n🛑 Shutting down bot...');
+    bot.stop();
+    process.exit(0);
+  });
 }

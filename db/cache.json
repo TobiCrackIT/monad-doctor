@@ -1,1 +1,290 @@
-{}
+{
+  "0x14a0559a19a724919d7cfeff7bafc42740d631f0": {
+    "address": "0x14A0559A19a724919D7CfEFF7BAFc42740d631F0",
+    "report": {
+      "contractAddress": "0x14A0559A19a724919D7CfEFF7BAFc42740d631F0",
+      "chain": "Monad Testnet",
+      "timestamp": "2026-02-08T16:13:53.644Z",
+      "bytecodeSize": 5202,
+      "overallScore": 0,
+      "riskLevel": "critical",
+      "detectedRisks": [
+        {
+          "pattern": {
+            "id": "SELFDESTRUCT",
+            "name": "Self-Destruct Function",
+            "description": "Contract can be destroyed, potentially locking funds",
+            "severity": "critical",
+            "weight": 25,
+            "bytecodeSignatures": [
+              "0xff",
+              "SELFDESTRUCT"
+            ],
+            "opcodePatterns": [
+              "SELFDESTRUCT",
+              "selfdestruct"
+            ],
+            "riskLevel": "high",
+            "recommendation": "Ensure selfdestruct has proper access controls and is absolutely necessary for the contract's functionality"
+          },
+          "confidence": 0.95,
+          "evidence": [
+            "Found signature: 0xff",
+            "Found opcode: SELFDESTRUCT",
+            "Found opcode: selfdestruct"
+          ],
+          "location": "bytecode:Found sign..."
+        },
+        {
+          "pattern": {
+            "id": "DELEGATECALL",
+            "name": "Delegate Call Usage",
+            "description": "Contract uses DELEGATECALL which can be dangerous if not properly secured",
+            "severity": "high",
+            "weight": 20,
+            "bytecodeSignatures": [
+              "0xf4"
+            ],
+            "opcodePatterns": [
+              "DELEGATECALL"
+            ],
+            "riskLevel": "high",
+            "recommendation": "Ensure delegatecall targets are whitelisted and immutable. Consider using proxy patterns like OpenZeppelin's transparent proxy"
+          },
+          "confidence": 0.8,
+          "evidence": [
+            "Found signature: 0xf4",
+            "Found opcode: DELEGATECALL"
+          ],
+          "location": "bytecode:Found sign..."
+        },
+        {
+          "pattern": {
+            "id": "TX_ORIGIN",
+            "name": "tx.origin Authentication",
+            "description": "Contract uses tx.origin for authentication, vulnerable to phishing attacks",
+            "severity": "high",
+            "weight": 15,
+            "bytecodeSignatures": [
+              "0x32"
+            ],
+            "opcodePatterns": [
+              "ORIGIN"
+            ],
+            "riskLevel": "high",
+            "recommendation": "Replace tx.origin with msg.sender for authentication checks"
+          },
+          "confidence": 0.8,
+          "evidence": [
+            "Found signature: 0x32",
+            "Found opcode: ORIGIN"
+          ],
+          "location": "bytecode:Found sign..."
+        },
+        {
+          "pattern": {
+            "id": "UNCHECKED_CALL",
+            "name": "Unchecked External Call",
+            "description": "External call return value is not checked",
+            "severity": "medium",
+            "weight": 12,
+            "bytecodeSignatures": [
+              "0xf1",
+              "0xf2"
+            ],
+            "opcodePatterns": [
+              "CALL",
+              "CALLCODE"
+            ],
+            "riskLevel": "medium",
+            "recommendation": "Always check return values of external calls or use safe transfer functions"
+          },
+          "confidence": 0.95,
+          "evidence": [
+            "Found signature: 0xf1",
+            "Found signature: 0xf2",
+            "Found opcode: CALL",
+            "Found opcode: CALLCODE"
+          ],
+          "location": "bytecode:Found sign..."
+        },
+        {
+          "pattern": {
+            "id": "REENTRANCY",
+            "name": "Reentrancy Risk",
+            "description": "Potential reentrancy vulnerability detected - external calls before state changes",
+            "severity": "critical",
+            "weight": 25,
+            "bytecodeSignatures": [
+              "0xf1"
+            ],
+            "opcodePatterns": [
+              "CALL",
+              "SLOAD",
+              "SSTORE"
+            ],
+            "riskLevel": "critical",
+            "recommendation": "Follow checks-effects-interactions pattern. Consider using ReentrancyGuard from OpenZeppelin"
+          },
+          "confidence": 0.95,
+          "evidence": [
+            "Found signature: 0xf1",
+            "Found opcode: CALL",
+            "Found opcode: SLOAD",
+            "Found opcode: SSTORE"
+          ],
+          "location": "bytecode:Found sign..."
+        },
+        {
+          "pattern": {
+            "id": "UPGRADEABLE",
+            "name": "Upgradeable Contract",
+            "description": "Contract is upgradeable - admin can change contract logic",
+            "severity": "medium",
+            "weight": 10,
+            "bytecodeSignatures": [
+              "0x3659cfe6",
+              "0x4f1ef286"
+            ],
+            "functionSignatures": [
+              "upgradeTo(address)",
+              "upgradeToAndCall(address,bytes)"
+            ],
+            "opcodePatterns": [
+              "delegatecall",
+              "implementation"
+            ],
+            "riskLevel": "medium",
+            "recommendation": "Ensure upgradeability is governed by a timelock and/or multisig for transparency"
+          },
+          "confidence": 0.65,
+          "evidence": [
+            "Found opcode: delegatecall"
+          ],
+          "location": "bytecode:Found opco..."
+        },
+        {
+          "pattern": {
+            "id": "OWNER_PRIVILEGES",
+            "name": "Owner-Only Functions",
+            "description": "Contract has admin functions that can significantly alter contract behavior",
+            "severity": "medium",
+            "weight": 10,
+            "bytecodeSignatures": [
+              "0x8da5cb5b"
+            ],
+            "functionSignatures": [
+              "transferOwnership(address)",
+              "renounceOwnership()",
+              "onlyOwner"
+            ],
+            "opcodePatterns": [
+              "owner",
+              "onlyOwner"
+            ],
+            "riskLevel": "medium",
+            "recommendation": "Consider using a multisig or DAO for admin functions instead of a single owner"
+          },
+          "confidence": 0.65,
+          "evidence": [
+            "Found signature: 0x8da5cb5b"
+          ],
+          "location": "bytecode:Found sign..."
+        },
+        {
+          "pattern": {
+            "id": "BLOCK_TIMESTAMP",
+            "name": "Block Timestamp Dependence",
+            "description": "Contract uses block.timestamp which can be manipulated by miners",
+            "severity": "medium",
+            "weight": 8,
+            "bytecodeSignatures": [
+              "0x42"
+            ],
+            "opcodePatterns": [
+              "TIMESTAMP"
+            ],
+            "riskLevel": "medium",
+            "recommendation": "Don't use block.timestamp for critical timing. Consider using block numbers instead"
+          },
+          "confidence": 0.8,
+          "evidence": [
+            "Found signature: 0x42",
+            "Found opcode: TIMESTAMP"
+          ],
+          "location": "bytecode:Found sign..."
+        },
+        {
+          "pattern": {
+            "id": "REENTRANCY",
+            "name": "Reentrancy Risk",
+            "description": "Potential reentrancy vulnerability detected - external calls before state changes",
+            "severity": "critical",
+            "weight": 25,
+            "bytecodeSignatures": [
+              "0xf1"
+            ],
+            "opcodePatterns": [
+              "CALL",
+              "SLOAD",
+              "SSTORE"
+            ],
+            "riskLevel": "critical",
+            "recommendation": "Follow checks-effects-interactions pattern. Consider using ReentrancyGuard from OpenZeppelin"
+          },
+          "confidence": 0.75,
+          "evidence": [
+            "Potential reentrancy pattern detected: external call before state update"
+          ],
+          "location": "opcode_sequence"
+        },
+        {
+          "pattern": {
+            "id": "UNCHECKED_CALL",
+            "name": "Unchecked External Call",
+            "description": "External call return value is not checked",
+            "severity": "medium",
+            "weight": 12,
+            "bytecodeSignatures": [
+              "0xf1",
+              "0xf2"
+            ],
+            "opcodePatterns": [
+              "CALL",
+              "CALLCODE"
+            ],
+            "riskLevel": "medium",
+            "recommendation": "Always check return values of external calls or use safe transfer functions"
+          },
+          "confidence": 0.7,
+          "evidence": [
+            "Unchecked external call return value"
+          ],
+          "location": "opcode_sequence"
+        }
+      ],
+      "summary": "CRITICAL WARNING: This contract has severe security vulnerabilities. DO NOT INTERACT without thorough review. Found 3 critical issues. Found 2 high-risk issues.",
+      "recommendations": [
+        "Ensure selfdestruct has proper access controls and is absolutely necessary for the contract's functionality",
+        "Ensure delegatecall targets are whitelisted and immutable. Consider using proxy patterns like OpenZeppelin's transparent proxy",
+        "Replace tx.origin with msg.sender for authentication checks",
+        "Always check return values of external calls or use safe transfer functions",
+        "Follow checks-effects-interactions pattern. Consider using ReentrancyGuard from OpenZeppelin",
+        "Ensure upgradeability is governed by a timelock and/or multisig for transparency",
+        "Consider using a multisig or DAO for admin functions instead of a single owner",
+        "Don't use block.timestamp for critical timing. Consider using block numbers instead",
+        "Consider a professional security audit before deployment or use",
+        "Review all admin functions and access controls thoroughly",
+        "Address all critical vulnerabilities immediately",
+        "Regularly monitor the contract for suspicious activity",
+        "Keep dependencies and libraries up to date"
+      ],
+      "metadata": {
+        "hasSourceCode": false,
+        "isVerified": false,
+        "bytecodeSize": 5202
+      }
+    },
+    "timestamp": 1770567233654
+  }
+}
